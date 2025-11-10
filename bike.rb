@@ -1,39 +1,79 @@
-# Bike
+class Pannier
+  MAX_PANNIER_ITEMS = 10
+
+  def initialize
+    @contents = []
+  end
+
+  def add(item)
+    if @contents.size < MAX_PANNIER_ITEMS
+      @contents << item
+    else
+      raise "Pannier is full"
+    end
+  end
+
+  def remove(item)
+    @contents.delete(item)
+  end
+
+  def size
+    @contents.size
+  end
+
+  def remaining_capacity
+    MAX_PANNIER_ITEMS - @contents.size
+  end
+end
+
+class RentalStatus
+  def initialize
+    @rented = false
+  end
+  
+   def rent!
+    raise "Bike is already rented" if rented?
+    @rented = true
+  end
+
+  def rented?
+    @rented
+  end
+end
 
 class Bike
 
   STANDARD_WEIGHT = 200 # lbs
-  MAX_CARGO_ITEMS = 10
 
-  attr_accessor :id, :color, :price, :weight, :rented, :cargo_contents
+  attr_reader :id, :color, :price, :weight
 
-  def initialize(id, color, price, weight = STANDARD_WEIGHT, rented = false)
+  def initialize(id, color, price, weight = STANDARD_WEIGHT)
     @id = id
     @color = color
     @price = price
     @weight = weight
-    @rented = rented
-    @cargo_contents = []
+    @rental_status = RentalStatus.new
+    @pannier = Pannier.new
   end
 
   def rent!
-    self.rented = true
+    @rental_status.rent!
+  end
+
+  def rented?
+    @rental_status.rented?
   end
 
   def add_cargo(item)
-    self.cargo_contents << item
+    @pannier.add(item)
   end
 
   def remove_cargo(item)
-    self.cargo_contents.remove(item)
+    @pannier.remove(item)
   end
 
-  def pannier_capacity
-    MAX_CARGO_ITEMS
-  end
 
-  def pannier_remaining_capacity
-    MAX_CARGO_ITEMS - self.cargo_contents.size
+  def remaining_capacity
+    @pannier.remaining_capacity
   end
-
 end
